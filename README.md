@@ -48,3 +48,35 @@ The application optionally supports several additional configuration values whic
 * Wiki Integration - Some behaviors for the remote MediaWiki integration can be configured with the following configuration keys:
     * `help.wiki` - The base URL of the MediaWiki instance to interface with, defaults to `https://docs.joomla.org`
     * `help.wiki_max_redirects` - The number of wiki page redirects that will be followed, defaults to 5
+
+## Help pages from the guide
+
+The help pages of Joomla 4 and later can come from [guide.joomla.org](https://guide.joomla.org) instead of the wiki. This is off by default; set `guide.enabled` to `true` in `etc/config.json` to switch it on, and back to `false` to use the wiki again. The help pages of Joomla 3 always come from the wiki.
+
+| Setting | Meaning |
+|---|---|
+| `guide.enabled` | Take the help pages of Joomla 4 and later from the guide |
+| `guide.url` | The address of the guide |
+| `guide.language` | `cms`: the language sent by the CMS, the browser only chooses the variant (`pt-BR` or `pt-PT`). `browser`: the languages of the browser come first |
+| `guide.fallbacks` | Extra fallbacks, e.g. `{"gl-ES": "es-ES"}`. Without them a variant falls back on the main variant (`de-AT` on `de-DE`), then on English |
+| `guide.lifetime` | How long a page is shown before the guide is asked again, in seconds. Needs `cache.enabled` |
+| `guide.timeout` | The maximum duration of a request to the guide, in seconds |
+| `guide.test_page` | Make `/test` available: a page to try all help keys and languages. Not for the live site |
+
+The languages are not listed anywhere in this repository: the address of each translation is read from the `hreflang` links in the English page.
+
+### The list of help keys
+
+Only the help keys in `etc/help-keys.json` are shown. Add the keys of a new Joomla release with:
+
+```
+bin/console help:update-keys /path/to/unpacked/joomla
+```
+
+The command finds the page for a new key by its name and reports the keys that need a page or have to be added by hand. Without a path it only checks that all pages still exist. The workflow `.github/workflows/help-keys.yml` does this every day and opens a pull request for a new minor release.
+
+### Tests
+
+```
+composer test
+```

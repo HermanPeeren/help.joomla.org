@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex">
+        <title>Test the help pages</title>
+        <style>
+            body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: grid; grid-template: auto 1fr / 22rem 1fr; height: 100vh; }
+            form { grid-column: 1 / -1; padding: .75rem 1rem; border-bottom: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 1rem; }
+            nav { overflow: auto; padding: 0 1rem; }
+            nav a { display: block; padding: .25rem 0; overflow-wrap: anywhere; }
+            iframe { width: 100%; height: 100%; border: 0; border-inline-start: 1px solid #ccc; }
+        </style>
+    </head>
+    <body>
+        <form>
+            <label>Joomla <select id="version"><option>40</option><option>44</option><option>54</option><option selected>62</option><option>70</option></select></label>
+            <label>Language sent by the CMS <input id="lang" value="en" size="6"></label>
+            <label>Search <input id="search" type="search"></label>
+            <span>Your browser asks for: <b id="browser"></b></span>
+        </form>
+        <nav>
+            {% for key in keys %}
+                <a href="proxy" target="help" data-key="{{ key }}">{{ key|replace({'_': ' '}) }}</a>
+            {% endfor %}
+        </nav>
+        <iframe name="help" title="Help page"></iframe>
+        <script>
+            const field = id => document.getElementById(id);
+            const links = [...document.querySelectorAll('nav a')];
+            const update = () => links.forEach(link => {
+                link.href = 'proxy?keyref=Help' + field('version').value + ':' + encodeURIComponent(link.dataset.key) + '&lang=' + encodeURIComponent(field('lang').value);
+                link.hidden = !link.textContent.toLowerCase().includes(field('search').value.toLowerCase());
+                link.style.display = link.hidden ? 'none' : '';
+            });
+
+            field('browser').textContent = navigator.languages.join(', ');
+            document.querySelector('form').addEventListener('input', update);
+            document.querySelector('form').addEventListener('submit', event => event.preventDefault());
+            update();
+        </script>
+    </body>
+</html>

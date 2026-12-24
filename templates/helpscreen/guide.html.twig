@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ page.language }}" dir="{{ page.direction }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex">
+        <title>{{ page.title }}</title>
+        <link rel="canonical" href="{{ page.url }}">
+        {% for stylesheet in page.stylesheets %}
+            <link rel="stylesheet" href="{{ stylesheet }}">
+        {% endfor %}
+    </head>
+    <body class="contentpane">
+        <main class="container-fluid py-3">
+            <div class="com-content-article item-page">
+                <h1>{{ page.title }}</h1>
+                <div class="com-content-article__body">
+                    {{ page.content|raw }}
+                </div>
+            </div>
+            <hr>
+            <footer class="small" lang="en" dir="ltr">
+                <div>Source page: <a href="{{ page.url }}" target="_blank" rel="noopener noreferrer">{{ page.url }}</a></div>
+                <div>License: <a href="https://docs.joomla.org/JEDL" target="_blank" rel="noopener noreferrer">Joomla! Electronic Documentation License</a></div>
+                <div>Copyright &copy; {{ now|date('Y') }} <a href="https://www.opensourcematters.org" target="_blank" rel="noopener noreferrer">Open Source Matters, Inc.</a> All rights reserved.</div>
+            </footer>
+        </main>
+    </body>
+</html>

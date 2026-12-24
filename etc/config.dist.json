@@ -18,5 +18,14 @@
             "enabled": false,
             "path": "cache/twig"
         }
+    },
+    "guide": {
+        "enabled": false,
+        "url": "https://guide.joomla.org",
+        "language": "cms",
+        "fallbacks": {},
+        "lifetime": 3600,
+        "timeout": 8,
+        "test_page": false
     }
 }

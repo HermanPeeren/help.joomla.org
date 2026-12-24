@@ -21,6 +21,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Help\Command\ClearCacheCommand;
 use Joomla\Help\Command\GenerateSriCommand;
 use Joomla\Help\Command\Twig\ResetCacheCommand;
+use Joomla\Help\Command\UpdateHelpKeysCommand;
 use Joomla\Help\Command\UpdateServerCommand;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -62,10 +63,11 @@ class ConsoleProvider implements ServiceProviderInterface
                 LoaderInterface::class,
                 static function (Container $container): LoaderInterface {
                     $mapping = [
-                        ClearCacheCommand::getDefaultName()   => ClearCacheCommand::class,
-                        GenerateSriCommand::getDefaultName()  => GenerateSriCommand::class,
-                        ResetCacheCommand::getDefaultName()   => ResetCacheCommand::class,
-                        UpdateServerCommand::getDefaultName() => UpdateServerCommand::class,
+                        ClearCacheCommand::getDefaultName()     => ClearCacheCommand::class,
+                        GenerateSriCommand::getDefaultName()    => GenerateSriCommand::class,
+                        ResetCacheCommand::getDefaultName()     => ResetCacheCommand::class,
+                        UpdateHelpKeysCommand::getDefaultName() => UpdateHelpKeysCommand::class,
+                        UpdateServerCommand::getDefaultName()   => UpdateServerCommand::class,
                     ];
 
                     return new ContainerLoader($container, $mapping);

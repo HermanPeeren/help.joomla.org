@@ -1,0 +1,74 @@
+name: Help keys
+
+# Looks for help keys in new Joomla releases and opens a pull request when etc/help-keys.json changes.
+# Without a new release it only checks that all pages in the list still exist in the guide.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: help-keys
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - run: composer install --no-dev --no-progress --prefer-dist
+
+      - run: cp etc/config.dist.json etc/config.json
+
+      - name: Download the releases that are not in the list yet
+        run: |
+          mkdir -p "$RUNNER_TEMP/joomla"
+          # Stable releases of Joomla 4 and later, only the newest of each minor version that is not in the list
+          gh release list --repo joomla/joomla-cms --limit 60 --exclude-pre-releases --json tagName --jq '.[].tagName' \
+            | grep -E '^([4-9]|[1-9][0-9])\.[0-9]+\.[0-9]+$' | sort -rV | awk -F. '!seen[$1"."$2]++' \
+            | while read -r version; do
+                if jq -e --arg minor "${version%.*}" '.releases | index($minor)' etc/help-keys.json > /dev/null; then
+                  continue
+                fi
+
+                mkdir "$RUNNER_TEMP/joomla/$version"
+                gh release download "$version" --repo joomla/joomla-cms --pattern '*-Stable-Full_Package.tar.gz' --output "$RUNNER_TEMP/joomla.tar.gz" --clobber
+                tar -xzf "$RUNNER_TEMP/joomla.tar.gz" -C "$RUNNER_TEMP/joomla/$version"
+              done
+
+      - name: Update the list
+        id: update
+        run: |
+          set +e
+          find "$RUNNER_TEMP/joomla" -mindepth 1 -maxdepth 1 -type d -print0 \
+            | xargs -0 php bin/console help:update-keys --no-ansi > "$RUNNER_TEMP/report.txt" 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a pull request
+        run: |
+          if git diff --quiet -- etc/help-keys.json; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C help-keys-update
+          git commit -m 'Update the list of help keys' -- etc/help-keys.json
+          git push --force origin help-keys-update
+          gh pr view help-keys-update --json state --jq .state 2> /dev/null | grep -qx OPEN \
+            && gh pr edit help-keys-update --body-file "$RUNNER_TEMP/report.md" \
+            || gh pr create --head help-keys-update --title 'Update the list of help keys' --body-file "$RUNNER_TEMP/report.md"
+
+      - name: Fail if somebody has to look at the list
+        if: steps.update.outputs.status != '0'
+        run: cat "$RUNNER_TEMP/report.txt"; exit 1

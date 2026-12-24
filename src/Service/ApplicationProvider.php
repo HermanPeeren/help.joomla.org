@@ -19,6 +19,8 @@ use Joomla\Application\Web\WebClient;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
+use Joomla\Help\Controller\GuideHelpScreenController;
+use Joomla\Help\Controller\GuideTestController;
 use Joomla\Help\Controller\HelpScreenController;
 use Joomla\Help\Controller\LegacyController;
 use Joomla\Help\Model\HelpScreenModel;
@@ -95,11 +97,16 @@ class ApplicationProvider implements ServiceProviderInterface
                     );
 
                     $router->addRoute(
-                        new Route(['GET', 'HEAD'], '/proxy', HelpScreenController::class, [], ['_proxy' => true])
+                        new Route(['GET', 'HEAD'], '/proxy', GuideHelpScreenController::class, [], ['_proxy' => true])
                     );
 
                     $router->addRoute(
-                        new Route(['GET', 'HEAD'], '/proxy/index.php', HelpScreenController::class, [], ['_proxy' => true])
+                        new Route(['GET', 'HEAD'], '/proxy/index.php', GuideHelpScreenController::class, [], ['_proxy' => true])
+                    );
+
+                    $router->get(
+                        '/test',
+                        GuideTestController::class
                     );
 
                     $router->get(

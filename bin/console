@@ -39,6 +39,7 @@ try {
         ->registerServiceProvider(new Services\ConfigProvider(JPATH_ROOT . '/etc/config.json'))
         ->registerServiceProvider(new Services\ConsoleProvider())
         ->registerServiceProvider(new Services\EventProvider())
+        ->registerServiceProvider(new Services\GuideProvider())
         ->registerServiceProvider(new Services\HttpProvider())
         ->registerServiceProvider(new Services\LoggingProvider())
         ->registerServiceProvider(new Services\TemplatingProvider())
