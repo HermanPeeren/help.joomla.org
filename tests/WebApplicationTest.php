@@ -119,7 +119,7 @@ final class WebApplicationTest extends TestCase
         return [
             'wrong method'     => [new MethodNotAllowedException(['GET', 'HEAD'], $secret, 405), 405, false],
             'not found'        => [new \RuntimeException($secret, 404), 404, false],
-            'guide is down'    => [new \RuntimeException($secret, 503), 503, true],
+            'guide is down'    => [new \RuntimeException($secret, 503), 503, false],
             'internal error'   => [new \TypeError($secret), 500, true],
             'not an HTTP code' => [new \RuntimeException($secret, 42), 500, true],
         ];

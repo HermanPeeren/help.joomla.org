@@ -68,9 +68,10 @@ final class ErrorSubscriber implements SubscriberInterface
 
         $status = $this->getStatus($error);
 
-        // Anyone can cause a client error, so these are not in the log at the normal level
+        // Anyone can cause a client error, and the guide client has logged why the guide is not available (503).
+        // At the normal level these would fill the log.
         $this->logger->log(
-            $status < 500 ? LogLevel::INFO : LogLevel::ERROR,
+            $status < 500 || $status === 503 ? LogLevel::INFO : LogLevel::ERROR,
             sprintf('Status %d: uncaught %s.', $status, $error::class),
             ['exception' => $error]
         );

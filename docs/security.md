@@ -14,6 +14,7 @@ Keep these when you change the code.
 
 ### Requests to the guide
 
+- Requests go through cURL, which checks the certificate of the guide.
 - Only addresses that start with `guide.url` are requested. This also applies to redirects (at most 3) and translations.
 - A page has to arrive within `guide.timeout`. After a failure the guide is left alone for a minute.
 - The cache only contains known pages, so visitors can't fill it.
@@ -29,7 +30,7 @@ Everybody who can publish in the guide can put text in the help of every Joomla 
 ### Errors and logs
 
 - Error pages have a fixed text. Details are only in the log.
-- Wrong requests of visitors are not logged at the normal level. Logs are removed after `log.days`.
+- Wrong requests of visitors are not logged at the normal level. An outage of the guide is logged once a minute. Logs are removed after `log.days`.
 
 ## Headers
 
