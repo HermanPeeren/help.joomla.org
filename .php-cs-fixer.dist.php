@@ -11,6 +11,7 @@ $finder = (new PhpCsFixer\Finder())
     ->in([
         __DIR__ . '/bin',
         __DIR__ . '/src',
+        __DIR__ . '/tests',
         __DIR__ . '/www',
     ])
     // bin/console has no .php extension
@@ -18,6 +19,9 @@ $finder = (new PhpCsFixer\Finder())
 
 return (new PhpCsFixer\Config())
     ->setRules([
-        '@PSR12' => true,
+        '@PSR12'               => true,
+        'declare_strict_types' => true,
+        'no_unused_imports'    => true,
     ])
+    ->setRiskyAllowed(true)
     ->setFinder($finder);

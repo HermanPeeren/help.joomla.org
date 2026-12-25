@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -17,40 +19,32 @@ use Joomla\Application\Event\ApplicationErrorEvent;
 use Joomla\Application\WebApplication;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Router\Exception\MethodNotAllowedException;
-use Joomla\Router\Exception\RouteNotFoundException;
 use Laminas\Diactoros\Response\HtmlResponse;
-use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 use Twig\Environment;
 
 /**
  * Error handling event subscriber
  */
-class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
+final class ErrorSubscriber implements SubscriberInterface
 {
-    use LoggerAwareTrait;
-
-    /**
-     * The Twig environment
-     *
-     * @var  Environment
-     */
-    private $twig;
-
     /**
      * Event subscriber constructor.
      *
-     * @param   Environment  $twig  The Twig environment
+     * @param   Environment      $twig    The Twig environment
+     * @param   LoggerInterface  $logger  The logger
      */
-    public function __construct(Environment $twig)
-    {
-        $this->twig = $twig;
+    public function __construct(
+        private readonly Environment $twig,
+        private readonly LoggerInterface $logger
+    ) {
     }
 
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
+     * @return  array<string, string>
      */
     public static function getSubscribedEvents(): array
     {
@@ -72,69 +66,34 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
         $app   = $event->getApplication();
         $error = $event->getError();
 
+        $status = $this->getStatus($error);
+
+        // Anyone can cause a client error, so these are not in the log at the normal level
+        $this->logger->log(
+            $status < 500 ? LogLevel::INFO : LogLevel::ERROR,
+            sprintf('Status %d: uncaught %s.', $status, $error::class),
+            ['exception' => $error]
+        );
+
+        $app->allowCache(false);
+        $app->setResponse(new HtmlResponse($this->twig->render('helpscreen/error.html.twig', ['status' => $status]), $status));
+
         if ($error instanceof MethodNotAllowedException) {
-            // Log the error for reference
-            $this->logger->error(
-                sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->getInput()->getMethod()),
-                ['exception' => $error]
-            );
-
-            $this->prepareResponse($event);
-
             $app->setHeader('Allow', implode(', ', $error->getAllowedMethods()));
-        } elseif ($error instanceof RouteNotFoundException) {
-            // Log the error for reference
-            $this->logger->error(
-                sprintf('Route `%s` not found', $app->get('uri.route')),
-                ['exception' => $error]
-            );
-
-            $this->prepareResponse($event);
-        } else {
-            $this->logError($error);
-
-            $this->prepareResponse($event);
         }
     }
 
     /**
-     * Log the error.
+     * Get the HTTP status for an error. Everything without an HTTP error status is an internal error.
      *
-     * @param   \Throwable  $throwable  The error being processed
+     * @param   \Throwable  $error  The error.
      *
-     * @return  void
+     * @return  int
      */
-    private function logError(\Throwable $throwable): void
+    private function getStatus(\Throwable $error): int
     {
-        $this->logger->error(
-            sprintf('Uncaught Throwable of type %s caught.', get_class($throwable)),
-            ['exception' => $throwable]
-        );
-    }
+        $code = $error->getCode();
 
-    /**
-     * Prepare the response for the event
-     *
-     * @param   ApplicationErrorEvent  $event  Event object
-     *
-     * @return  void
-     */
-    private function prepareResponse(ApplicationErrorEvent $event): void
-    {
-        /** @var WebApplication $app */
-        $app = $event->getApplication();
-
-        $app->allowCache(false);
-
-        $response = new HtmlResponse(
-            $this->twig->render('helpscreen/exception.html.twig', ['exception' => $event->getError()])
-        );
-
-        // Use the error code if it is an HTTP error status, everything else is an internal error
-        $code = $event->getError()->getCode();
-
-        $response = $response->withStatus(\is_int($code) && $code >= 400 && $code <= 599 ? $code : 500);
-
-        $app->setResponse($response);
+        return \is_int($code) && $code >= 400 && $code <= 599 ? $code : 500;
     }
 }

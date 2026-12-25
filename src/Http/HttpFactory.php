@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -42,8 +44,8 @@ class HttpFactory extends BaseFactory
     /**
      * Finds an available TransportInterface object for communication
      *
-     * @param   array|\ArrayAccess  $options  Options for creating TransportInterface object
-     * @param   array|string        $default  Adapter (string) or queue of adapters (array) to use
+     * @param   array<string, mixed>|\ArrayAccess<string, mixed>  $options  Options for creating TransportInterface object
+     * @param   string[]|string|null  $default  Adapter (string) or queue of adapters (array) to use
      *
      * @return  TransportInterface|boolean  Interface sub-class or boolean false if no adapters are available
      *
@@ -53,6 +55,8 @@ class HttpFactory extends BaseFactory
     {
         $wrappedDriver = parent::getAvailableDriver($options, $default);
 
-        return new DebugTransport($this->debugBar, $wrappedDriver, $options);
+        return $wrappedDriver instanceof TransportInterface
+            ? new DebugTransport($this->debugBar, $wrappedDriver, $options)
+            : $wrappedDriver;
     }
 }

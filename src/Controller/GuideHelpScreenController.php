@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -15,6 +17,7 @@ use Joomla\Help\Guide\HelpKeys;
 use Joomla\Help\Guide\HelpReference;
 use Joomla\Help\Guide\Joomla3Pages;
 use Joomla\Help\Guide\LanguageResolver;
+use Joomla\Input\Input;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\RedirectResponse;
 use Twig\Environment;
@@ -51,7 +54,7 @@ class GuideHelpScreenController extends AbstractController
      */
     public function execute(): bool
     {
-        $input  = $this->getInput();
+        $input  = $this->getInput() ?? new Input([]);
         $keyref = $input->get('keyref', '', 'raw');
         $lang   = $input->get('lang', '', 'raw');
 

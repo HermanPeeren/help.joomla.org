@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -47,7 +49,7 @@ class DebugSubscriber implements SubscriberInterface
     /**
      * Returns an array of events this subscriber will listen to.
      *
-     * @return  array
+     * @return  array<string, string|array{0: string, 1?: int}>
      */
     public static function getSubscribedEvents(): array
     {

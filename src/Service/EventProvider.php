@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -17,6 +19,7 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\Dispatcher;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Help\EventListener\ErrorSubscriber;
+use Joomla\Help\EventListener\SecurityHeadersSubscriber;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 
@@ -51,12 +54,23 @@ class EventProvider implements ServiceProviderInterface
         $container->share(
             ErrorSubscriber::class,
             static function (Container $container): ErrorSubscriber {
-                $subscriber = new ErrorSubscriber($container->get(Environment::class));
-                $subscriber->setLogger($container->get(LoggerInterface::class));
-
-                return $subscriber;
+                return new ErrorSubscriber($container->get(Environment::class), $container->get(LoggerInterface::class));
             }
-        )
-            ->tag('event.subscriber', [ErrorSubscriber::class]);
+        );
+
+        $container->share(
+            SecurityHeadersSubscriber::class,
+            static function (Container $container): SecurityHeadersSubscriber {
+                $config = $container->get('config');
+
+                return new SecurityHeadersSubscriber(
+                    (string) $config->get('guide.url', 'https://guide.joomla.org'),
+                    (string) $config->get('security.report_url', ''),
+                    (bool) $config->get('system.debug', false)
+                );
+            }
+        );
+
+        $container->tag('event.subscriber', [ErrorSubscriber::class, SecurityHeadersSubscriber::class]);
     }
 }

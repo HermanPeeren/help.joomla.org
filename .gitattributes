@@ -1,0 +1,2 @@
+# The integrity check of the browser fails when Git changes the line endings of these files
+www/media/** -text

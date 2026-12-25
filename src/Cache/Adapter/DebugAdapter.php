@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -62,7 +64,7 @@ class DebugAdapter implements AdapterInterface, CacheInterface, PruneableInterfa
      *                                                 early expiration. 0 disables it, INF forces immediate expiration.
      *                                                 The default (or providing null) is implementation dependent but should
      *                                                 typically be 1.0, which should provide optimal stampede protection.
-     * @param   array                       $metadata  The metadata of the cached item
+     * @param   array<mixed>|null           $metadata  The metadata of the cached item
      *
      * @return  mixed  The value corresponding to the provided key
      */
@@ -196,7 +198,7 @@ class DebugAdapter implements AdapterInterface, CacheInterface, PruneableInterfa
      *
      * @param   string[]  $keys  An indexed array of keys of items to retrieve.
      *
-     * @return  \Traversable  A traversable collection of Cache Items keyed by the cache keys of each item.
+     * @return  iterable<string, CacheItem>  A traversable collection of Cache Items keyed by the cache keys of each item.
      *                        A Cache item will be returned for each key, even if that key is not found.
      */
     public function getItems(array $keys = []): iterable
@@ -235,7 +237,7 @@ class DebugAdapter implements AdapterInterface, CacheInterface, PruneableInterfa
     /**
      * Removes multiple items from the pool.
      *
-     * @param   array  $keys  An array of keys that should be removed from the pool.
+     * @param   string[]  $keys  An array of keys that should be removed from the pool.
      *
      * @return  boolean  True if the items were successfully removed. False if there was an error.
      */

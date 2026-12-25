@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -76,7 +78,7 @@ class ApplicationProvider implements ServiceProviderInterface
         $container->share(
             Input::class,
             static function (): Input {
-                return new Input($_REQUEST);
+                return new Input($_GET);
             }
         );
 

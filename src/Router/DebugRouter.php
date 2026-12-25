@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -65,7 +67,7 @@ class DebugRouter implements RouterInterface
     /**
      * Add an array of route maps or objects to the router.
      *
-     * @param   Route[]|array[]  $routes  A list of route maps or Route objects to add to the router.
+     * @param   Route[]|array<int, array<string, mixed>>  $routes  A list of route maps or Route objects to add to the router.
      *
      * @return  $this
      *
@@ -121,8 +123,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -138,8 +140,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -155,8 +157,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -172,8 +174,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -189,8 +191,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -206,8 +208,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -223,8 +225,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -240,8 +242,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */
@@ -257,8 +259,8 @@ class DebugRouter implements RouterInterface
      *
      * @param   string  $pattern     The route pattern to use for matching.
      * @param   mixed   $controller  The controller to map to the given pattern.
-     * @param   array   $rules       An array of regex rules keyed using the route variables.
-     * @param   array   $defaults    An array of default values that are used when the URL is matched.
+     * @param   array<string, string>  $rules  An array of regex rules keyed using the route variables.
+     * @param   array<string, mixed>  $defaults  An array of default values that are used when the URL is matched.
      *
      * @return  $this
      */

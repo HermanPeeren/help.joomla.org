@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -26,7 +28,7 @@ final class GuideClientTest extends TestCase
     private array $requests = [];
 
     /**
-     * @param  array<string, array{int, string, 2?: array<string, string>}>  $responses  Status, body and headers by address
+     * @param  array<string, array{0: int, 1: string, 2?: array<non-empty-string, string>}>  $responses  Status, body and headers by address
      */
     private function client(array &$responses, ?CacheItemPoolInterface $cache = null, int $lifetime = 3600): GuideClient
     {
@@ -85,8 +87,11 @@ final class GuideClientTest extends TestCase
         $client->getPage('a');
         $responses = [];
 
-        self::assertSame('English', $client->getPage('a')->content);
-        self::assertSame('English', $client->getPage('a')->content);
+
+        for ($i = 0; $i < 2; $i++) {
+            self::assertSame('English', $client->getPage('a')->content);
+        }
+
         self::assertCount(2, $this->requests, 'The guide is not asked again immediately after a failure');
     }
 
@@ -114,6 +119,36 @@ final class GuideClientTest extends TestCase
         }
 
         self::assertCount(1, $this->requests);
+    }
+
+    public function testOtherPagesAreNotAskedDuringAnOutage(): void
+    {
+        $responses = ['https://g.example/a?tmpl=component' => [503, '']];
+        $client    = $this->client($responses);
+
+        foreach (['a', 'b', 'c'] as $path) {
+            try {
+                $client->getPage($path);
+                self::fail('No exception');
+            } catch (\RuntimeException $e) {
+                self::assertSame(503, $e->getCode());
+            }
+        }
+
+        self::assertCount(1, $this->requests);
+    }
+
+    public function testAMissingPageIsNoOutage(): void
+    {
+        $responses = ['https://g.example/b?tmpl=component' => [200, $this->html('Other')]];
+        $client    = $this->client($responses);
+
+        try {
+            $client->getPage('a');
+            self::fail('No exception');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Other', $client->getPage('b')->content);
+        }
     }
 
     public function testRedirectWithinTheGuide(): void

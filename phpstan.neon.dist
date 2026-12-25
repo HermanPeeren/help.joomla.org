@@ -1,9 +1,10 @@
 parameters:
-    level: 5
+    level: 8
     paths:
         - bin
         - bin/console
         - src
+        - tests
         - www
     bootstrapFiles:
         - phpstan-bootstrap.php

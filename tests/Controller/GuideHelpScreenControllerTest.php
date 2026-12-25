@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -25,6 +27,9 @@ final class GuideHelpScreenControllerTest extends TestCase
 {
     private const URL = 'https://guide.example/help3/';
 
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function joomla3(): array
     {
         return [
@@ -46,6 +51,9 @@ final class GuideHelpScreenControllerTest extends TestCase
         self::assertSame(self::URL . $file, $response->getHeaderLine('Location'));
     }
 
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function unknown(): array
     {
         return [
@@ -66,6 +74,9 @@ final class GuideHelpScreenControllerTest extends TestCase
         self::assertStringContainsString(self::URL, (string) $response->getBody());
     }
 
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function others(): array
     {
         return [
@@ -79,6 +90,9 @@ final class GuideHelpScreenControllerTest extends TestCase
         ];
     }
 
+    /**
+     * @param  string|string[]  $keyref
+     */
     #[DataProvider('others')]
     public function testOtherKeysGetAMessage(string|array $keyref, int $status, string $template): void
     {
@@ -102,6 +116,8 @@ final class GuideHelpScreenControllerTest extends TestCase
 
     /**
      * Handle a request.
+     *
+     * @param  string|string[]  $keyref
      */
     private function request(string|array $keyref): ResponseInterface
     {

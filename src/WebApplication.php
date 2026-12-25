@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -83,9 +85,7 @@ class WebApplication extends AbstractWebApplication
      */
     protected function doExecute(): void
     {
-        // joomla/router passes the path of the route to trim(), which fails if there is no path (e.g. "?task=findkey")
-        $path  = parse_url((string) $this->get('uri.route'), PHP_URL_PATH) ?: '/';
-        $route = $this->router->parseRoute($path, $this->input->getMethod());
+        $route = $this->router->parseRoute($this->getRoutePath(), $this->input->getMethod());
 
         // Add variables to the input if not already set
         foreach ($route->getRouteVariables() as $key => $value) {
@@ -93,5 +93,18 @@ class WebApplication extends AbstractWebApplication
         }
 
         \call_user_func($this->controllerResolver->resolve($route));
+    }
+
+    /**
+     * Get the path of the request for the router. More than one slash counts as one.
+     *
+     * @return  string
+     */
+    protected function getRoutePath(): string
+    {
+        // Without the slashes at the start, or parse_url() takes the first part for a host name
+        $path = parse_url('/' . ltrim((string) $this->get('uri.route'), '/'), PHP_URL_PATH);
+
+        return \is_string($path) ? (string) preg_replace('!/{2,}!', '/', $path) : '/';
     }
 }

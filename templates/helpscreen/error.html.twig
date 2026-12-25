@@ -1,6 +1,14 @@
 {% extends 'helpscreen/base.html.twig' %}
 
 {% block content %}
-    <h1>{% if exception.code %}{{ exception.code }} - {% endif %}{{ exception|get_class }}</h1>
-    <p>{{ exception.message|strip_root_path }}</p>
+    {% if status == 503 %}
+        <h1>The help page is not available at the moment</h1>
+        <p>Please try again in a few minutes.</p>
+    {% elseif status < 500 %}
+        <h1>This page can't be shown</h1>
+        <p>The address is not correct. You can look in the <a href="https://guide.joomla.org/help-pages-references" target="_blank" rel="noopener noreferrer">overview of all help pages</a>.</p>
+    {% else %}
+        <h1>Something went wrong</h1>
+        <p>The help page can't be shown because of an error on this site. Please try again later.</p>
+    {% endif %}
 {% endblock %}

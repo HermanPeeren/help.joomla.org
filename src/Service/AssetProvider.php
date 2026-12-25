@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -15,7 +17,6 @@ namespace Joomla\Help\Service;
 use Joomla\Application\AbstractApplication;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\Help\Asset\Context\ApplicationContext;
 use Joomla\Help\Asset\ManifestPathPackage;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Asset\PathPackage;
@@ -42,17 +43,14 @@ class AssetProvider implements ServiceProviderInterface
                 /** @var AbstractApplication $app */
                 $app = $container->get(AbstractApplication::class);
 
-                $context = new ApplicationContext($app);
-
                 $mediaPath = $app->get('uri.media.path', '/media/');
 
-                $defaultPackage = new PathPackage($mediaPath, new EmptyVersionStrategy(), $context);
+                $defaultPackage = new PathPackage($mediaPath, new EmptyVersionStrategy());
 
                 $versionedPackage = new ManifestPathPackage(
                     $defaultPackage,
                     $mediaPath,
-                    new JsonManifestVersionStrategy(JPATH_ROOT . '/www/media/manifest.json'),
-                    $context
+                    new JsonManifestVersionStrategy(JPATH_ROOT . '/www/media/manifest.json')
                 );
 
                 return new Packages(

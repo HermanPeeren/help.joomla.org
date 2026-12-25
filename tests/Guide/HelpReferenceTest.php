@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -15,6 +17,9 @@ use PHPUnit\Framework\TestCase;
 
 final class HelpReferenceTest extends TestCase
 {
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function references(): array
     {
         return [

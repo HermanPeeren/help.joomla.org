@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -15,6 +17,7 @@ use DebugBar\HttpDriverInterface;
 use Joomla\Application\AbstractApplication;
 use Joomla\Application\AbstractWebApplication;
 use Joomla\DI\Container;
+use Joomla\Help\DebugBar\DebugMode;
 use Joomla\Help\Service as Services;
 use Joomla\Preload\Service\PreloadProvider;
 use Monolog\Logger;
@@ -49,8 +52,12 @@ try {
         ->registerServiceProvider(new PreloadProvider())
     ;
 
-    // Conditionally include the DebugBar service provider based on the app being in debug mode
-    if ((bool) $container->get('config')->get('system.debug', false)) {
+    $config = $container->get('config');
+
+    // The debug bar is only for a developer on this computer, whatever the configuration says
+    $config->set('system.debug', DebugMode::isAllowed((bool) $config->get('system.debug', false), $_SERVER));
+
+    if ($config->get('system.debug')) {
         $container->registerServiceProvider(new Services\DebugBarProvider());
     }
 
@@ -80,7 +87,7 @@ try {
         }
     } else {
         // The container wasn't built yet, log to the PHP error log so we at least have something
-        error_log($e);
+        error_log((string) $e);
     }
 
     if (!headers_sent()) {
@@ -88,7 +95,7 @@ try {
         header('Content-Type: text/html; charset=utf-8');
     }
 
-    echo 'An error occurred while booting the application: ' . $e->getMessage();
+    echo 'The help site is not available at the moment.';
 
     exit(1);
 }
@@ -122,7 +129,7 @@ if ($container->has(DebugBar::class)) {
             header('Content-Type: text/html; charset=utf-8');
         }
 
-        echo 'An error occurred while configuring the debug bar: ' . $e->getMessage();
+        echo 'The debug bar could not be started, see the log.';
 
         exit(1);
     }
@@ -150,7 +157,7 @@ try {
         header('Content-Type: text/html; charset=utf-8');
     }
 
-    echo 'An error occurred while executing the application: ' . $e->getMessage();
+    echo 'The help site is not available at the moment.';
 
     exit(1);
 }

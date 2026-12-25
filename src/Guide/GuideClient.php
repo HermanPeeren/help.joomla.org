@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -32,6 +34,11 @@ final class GuideClient
      * How long to wait before the guide is tried again after a failure, in seconds.
      */
     private const RETRY = 60;
+
+    /**
+     * The cache key which tells that the guide could not be reached.
+     */
+    private const OUTAGE = 'guide.outage';
 
     /**
      * The maximum number of redirects.
@@ -123,7 +130,14 @@ final class GuideClient
         $page  = \is_array($entry) && ($entry['page'] ?? null) instanceof GuidePage ? $entry['page'] : null;
 
         if (\is_array($entry) && $entry['refresh'] > time()) {
-            // Without a page the guide failed a moment ago: don't make every visitor wait for it
+            // Without a page this address failed a moment ago
+            return $page ?? throw $this->unavailable();
+        }
+
+        // Nobody waits for a guide which didn't answer a moment ago, whatever page they ask for
+        $outage = $this->cache->getItem(self::OUTAGE);
+
+        if ($outage->isHit()) {
             return $page ?? throw $this->unavailable();
         }
 
@@ -168,6 +182,16 @@ final class GuideClient
     }
 
     /**
+     * Leave the guide alone for a while.
+     *
+     * @return  void
+     */
+    private function rememberOutage(): void
+    {
+        $this->cache->save($this->cache->getItem(self::OUTAGE)->set(true)->expiresAfter(self::RETRY));
+    }
+
+    /**
      * Do a request. Redirects are only followed within the guide.
      *
      * @param   string  $url  The address.
@@ -178,12 +202,26 @@ final class GuideClient
      */
     private function request(string $url): string
     {
+        $deadline = microtime(true) + $this->timeout;
+
         for ($i = 0; $i <= self::MAX_REDIRECTS; $i++) {
-            $response = $this->http->get($url, [], $this->timeout);
-            $status   = $response->getStatusCode();
+            try {
+                // All redirects together have to stay within the time
+                $response = $this->http->get($url, [], max(1, (int) ceil($deadline - microtime(true))));
+            } catch (\RuntimeException $e) {
+                $this->rememberOutage();
+
+                throw $e;
+            }
+
+            $status = $response->getStatusCode();
 
             if ($status === 200) {
                 return (string) $response->getBody();
+            }
+
+            if ($status === 429 || $status >= 500) {
+                $this->rememberOutage();
             }
 
             if (!\in_array($status, [301, 302, 303, 307, 308], true)) {

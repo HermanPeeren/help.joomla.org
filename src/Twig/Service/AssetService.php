@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -36,7 +38,7 @@ class AssetService
     /**
      * The SRI manifest data
      *
-     * @var  array|null
+     * @var  array<string, array<string, string>>|null
      */
     private $sriManifestData;
 

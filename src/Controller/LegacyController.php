@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -52,7 +54,7 @@ class LegacyController extends AbstractController
         // Enable browser caching
         $this->getApplication()->allowCache(true);
 
-        if ($this->getInput()->getString('task', 'display') === 'findkey') {
+        if ($this->getInput()?->getString('task', 'display') === 'findkey') {
             // Render the notice for Joomla! 1.0 and 1.5 sites
             $this->getApplication()->setResponse(new HtmlResponse($this->twig->render('helpscreen/eol.html.twig')));
         } else {

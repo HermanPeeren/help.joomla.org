@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -14,7 +16,6 @@ namespace Joomla\Help\Service;
 
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\Help\Twig\ApplicationExtension;
 use Joomla\Help\Twig\AssetExtension;
 use Joomla\Help\Twig\Service\AssetService;
 use Symfony\Component\Asset\Packages;
@@ -109,14 +110,6 @@ class TemplatingProvider implements ServiceProviderInterface
         );
 
         $container->share(
-            ApplicationExtension::class,
-            static function (Container $container): ApplicationExtension {
-                return new ApplicationExtension();
-            },
-            true
-        );
-
-        $container->share(
             AssetExtension::class,
             static function (Container $container): AssetExtension {
                 return new AssetExtension();
@@ -148,7 +141,6 @@ class TemplatingProvider implements ServiceProviderInterface
     private function tagTwigExtensions(Container $container): void
     {
         $twigExtensions = [
-            ApplicationExtension::class,
             AssetExtension::class,
         ];
 

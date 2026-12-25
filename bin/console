@@ -1,6 +1,8 @@
 #!/usr/bin/env php
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -57,7 +59,7 @@ try {
     error_reporting(-1);
     ini_set('display_errors', true);
 } catch (\Throwable $e) {
-    error_log($e);
+    error_log((string) $e);
 
     fwrite(STDOUT, "\nAn error occurred while creating the DI container: " . $e->getMessage() . "\n");
     fwrite(STDOUT, "\n" . $e->getTraceAsString() . "\n");

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -42,7 +44,7 @@ class DebugTransport extends AbstractTransport
      *
      * @param   DebugBar            $debugBar          Application debug bar.
      * @param   TransportInterface  $wrappedTransport  Wrapped transport class.
-     * @param   array|\ArrayAccess  $options           Client options array.
+     * @param   array<string, mixed>|\ArrayAccess<string, mixed>  $options           Client options array.
      */
     public function __construct(DebugBar $debugBar, TransportInterface $wrappedTransport, $options = [])
     {
@@ -58,7 +60,7 @@ class DebugTransport extends AbstractTransport
      * @param   string        $method     The HTTP method for sending the request.
      * @param   UriInterface  $uri        The URI to the resource to request.
      * @param   mixed         $data       Either an associative array or a string to be sent with the request.
-     * @param   array         $headers    An array of request headers to send with the request.
+     * @param   array<string, mixed>  $headers    An array of request headers to send with the request.
      * @param   integer       $timeout    Read timeout in seconds.
      * @param   string        $userAgent  The optional user agent string to send with the request.
      *

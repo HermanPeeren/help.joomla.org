@@ -4,7 +4,11 @@
         "error_reporting": 0
     },
     "log": {
-        "level": "error"
+        "level": "error",
+        "days": 14
+    },
+    "security": {
+        "report_url": ""
     },
     "cache": {
         "enabled": false,

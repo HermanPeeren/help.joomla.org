@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -69,9 +71,7 @@ class DebugWebApplication extends WebApplication
      */
     protected function doExecute(): void
     {
-        // joomla/router passes the path of the route to trim(), which fails if there is no path (e.g. "?task=findkey")
-        $path  = parse_url((string) $this->get('uri.route'), PHP_URL_PATH) ?: '/';
-        $route = $this->router->parseRoute($path, $this->input->getMethod());
+        $route = $this->router->parseRoute($this->getRoutePath(), $this->input->getMethod());
 
         // Add variables to the input if not already set
         foreach ($route->getRouteVariables() as $key => $value) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -40,7 +42,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
     /**
      * Sets HTTP headers
      *
-     * @param   array  $headers  Headers to add to the request
+     * @param   array<string, string>  $headers  Headers to add to the request
      *
      * @return  void
      */

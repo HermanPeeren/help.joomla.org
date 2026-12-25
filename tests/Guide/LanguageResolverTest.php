@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -17,6 +19,9 @@ final class LanguageResolverTest extends TestCase
 {
     private const AVAILABLE = ['cs-CZ', 'de-DE', 'en-GB', 'es-ES', 'fr-FR', 'nl-NL', 'pt-BR', 'pt-PT'];
 
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function cmsLanguages(): array
     {
         return [
@@ -41,6 +46,9 @@ final class LanguageResolverTest extends TestCase
         self::assertSame($expected, (new LanguageResolver())->resolve($cms, $browser, self::AVAILABLE));
     }
 
+    /**
+     * @return  array<array<mixed>>
+     */
     public static function browserLanguages(): array
     {
         return [

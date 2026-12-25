@@ -6,22 +6,16 @@
 ###########################################
 # ======= Set basic Security header =======
 
-<If "req('Host') == 'help.joomla.org'">
-	<IfModule mod_headers.c>
-		# X-XSS-Protection
-		Header always set X-XSS-Protection "1; mode=block"
-		# X-Frame-Options (Here on the help site we don't want to set that header!)
-		# Header always set X-Frame-Options DENY
-		# X-Content-Type nosniff
+# The application adds its own security headers, see docs/security.md. These are for the other files.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(?!php$)[a-z0-9]+$">
 		Header always set X-Content-Type-Options nosniff
-		# Referrer Policy
-		Header always set Referrer-Policy "no-referrer-when-downgrade"
-		# Strict-Transport-Security
+	</FilesMatch>
+
+	<If "%{HTTP_HOST} == 'help.joomla.org'">
 		Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		# Content-Security-Policy
-		Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.google-analytics.com https://*.googletagmanager.com https://*.pingdom.net https://code.jquery.com; style-src 'self' 'unsafe-inline' https://cdn.joomla.org https://guide.joomla.org https://fonts.googleapis.com; connect-src 'self' https://*.pingdom.net https://*.google-analytics.com https://*.doubleclick.net; frame-src 'self' https://*.googletagmanager.com; font-src 'self' https://cdn.joomla.org https://guide.joomla.org https://fonts.gstatic.com; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.joomla.org https://*.pingdom.net https://*.doubleclick.net; report-uri https://joomla.report-uri.com/r/t/csp/enforce"
-	</IfModule>
-</if>
+	</If>
+</IfModule>
 
 ###########################################
 
@@ -138,21 +132,10 @@ Options -Indexes
 
 
 ###########################################
-# ======== Remove multiple slashes ========
-
-RewriteCond %{HTTP_HOST} !=""
-RewriteCond %{THE_REQUEST} ^[A-Z]+\s//+(.*)\sHTTP/[0-9.]+$ [OR]
-RewriteCond %{THE_REQUEST} ^[A-Z]+\s(.*/)/+\sHTTP/[0-9.]+$
-RewriteRule .* http://%{HTTP_HOST}/%1 [R=301,L]
-
-###########################################
-
-
-###########################################
 # ======== Redirect HTTP to HTTPS =========
 
 RewriteCond %{HTTPS} off
-RewriteCond %{HTTP_HOST} ^help.joomla.org$ [NC]
+RewriteCond %{HTTP_HOST} ^help\.joomla\.org$ [NC]
 RewriteRule ^(.*)$ https://help.joomla.org/$1 [R=301,L,QSA]
 
 ###########################################

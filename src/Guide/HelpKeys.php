@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Joomla! Help Site
  *
@@ -83,7 +85,7 @@ final class HelpKeys
         $this->releases = array_values(array_unique(array_merge($this->releases, $releases)));
 
         ksort($this->keys, SORT_STRING);
-        usort($this->releases, 'version_compare');
+        usort($this->releases, static fn (string $a, string $b): int => version_compare($a, $b));
     }
 
     /**
