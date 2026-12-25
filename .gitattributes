@@ -1,2 +1,6 @@
+# The code style needs LF, also on Windows
+*.php text eol=lf
+bin/console text eol=lf
+
 # The integrity check of the browser fails when Git changes the line endings of these files
 www/media/** -text
