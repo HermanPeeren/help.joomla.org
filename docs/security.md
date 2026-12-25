@@ -14,7 +14,7 @@ Keep these when you change the code.
 
 ### Requests to the guide
 
-- Requests go through cURL, which checks the certificate of the guide.
+- Requests use cURL, or PHP streams if cURL is not installed. Both check the certificate of the guide. Don't use the socket transport: it follows every redirect.
 - Only addresses that start with `guide.url` are requested. This also applies to redirects (at most 3) and translations.
 - A page has to arrive within `guide.timeout`. After a failure the guide is left alone for a minute.
 - The cache only contains known pages, so visitors can't fill it.

@@ -67,11 +67,10 @@ class GuideProvider implements ServiceProviderInterface
                 $config  = $container->get('config');
                 $baseUrl = rtrim((string) $config->get('guide.url', 'https://guide.joomla.org'), '/');
 
-                // The client checks redirects itself. Only cURL, because the other transports handle certificates,
-                // redirects and time limits in another way.
+                // The client checks redirects itself. Not the socket transport: it always follows redirects.
                 $http = $container->get(HttpFactory::class)->getHttp(
                     ['follow_location' => false, 'userAgent' => 'HelpProxy/3.0'],
-                    'curl'
+                    ['curl', 'stream']
                 );
 
                 return new GuideClient(

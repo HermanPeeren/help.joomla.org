@@ -10,7 +10,7 @@ The code of [help.joomla.org](https://help.joomla.org). It finds the help page f
 
 ## Installation
 
-Requirements: PHP 8.3 or later with cURL and DOM, Composer, and Apache with `mod_rewrite` and `.htaccess` files allowed.
+Requirements: PHP 8.3 or later with DOM and cURL (or `allow_url_fopen` switched on), Composer, and Apache with `mod_rewrite` and `.htaccess` files allowed.
 
 1. Clone this repository.
 2. Run `composer install` (on a server: `composer install --no-dev -o -a`).
