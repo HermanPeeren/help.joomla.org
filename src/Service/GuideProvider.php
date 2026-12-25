@@ -20,6 +20,7 @@ use Joomla\Help\Guide\GuidePageParser;
 use Joomla\Help\Guide\HelpKeys;
 use Joomla\Help\Guide\HelpKeyMatcher;
 use Joomla\Help\Guide\HelpKeyScanner;
+use Joomla\Help\Guide\Joomla3Pages;
 use Joomla\Help\Guide\LanguageResolver;
 use Joomla\Help\WebApplication;
 use Joomla\Http\HttpFactory;
@@ -83,15 +84,26 @@ class GuideProvider implements ServiceProviderInterface
         );
 
         $container->share(
+            Joomla3Pages::class,
+            static fn (Container $container): Joomla3Pages => new Joomla3Pages(
+                JPATH_ROOT . '/etc/joomla3-help-pages.json',
+                (string) $container->get('config')->get('joomla3.url', 'https://guide.joomla.org/help3')
+            )
+        );
+
+        $container->share(
             GuideHelpScreenController::class,
             static function (Container $container): GuideHelpScreenController {
+                $config = $container->get('config');
+
                 $controller = new GuideHelpScreenController(
                     $container->get(HelpScreenController::class),
                     $container->get(HelpKeys::class),
                     $container->get(GuideClient::class),
                     $container->get(LanguageResolver::class),
                     $container->get(Environment::class),
-                    (bool) $container->get('config')->get('guide.enabled', false)
+                    (bool) $config->get('guide.enabled', false),
+                    $config->get('joomla3.source', 'wiki') === 'static' ? $container->get(Joomla3Pages::class) : null
                 );
 
                 $controller->setApplication($container->get(WebApplication::class));

@@ -42,4 +42,28 @@ final class HelpReferenceTest extends TestCase
         self::assertSame($key, $reference->key);
         self::assertSame($isGuide, $reference->isGuide);
     }
+
+    public static function versions(): array
+    {
+        return [
+            ['Help30:Start_Here', true],
+            ['Help39:Start_Here', true],
+            ['Help310:Start_Here', true],
+            ['Help3.x:Start_Here', true],
+            ['Help3.10:Start_Here', true],
+            ['Help3x:Start_Here', true],
+            ['help35:Start_Here', true],
+            ['Help25:Start_Here', false],
+            ['Help40:Start_Here', false],
+            ['Help62:Start_Here', false],
+            ['Start_Here', false],
+            ['J3.x:Privacy', false],
+        ];
+    }
+
+    #[DataProvider('versions')]
+    public function testJoomla3(string $keyref, bool $isJoomla3): void
+    {
+        self::assertSame($isJoomla3, HelpReference::parse($keyref)->isJoomla3);
+    }
 }

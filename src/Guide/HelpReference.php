@@ -17,11 +17,15 @@ final class HelpReference
     /**
      * Constructor.
      *
-     * @param   string  $key      The help key without the version prefix.
-     * @param   bool    $isGuide  Is this a help key of Joomla 4 or later?
+     * @param   string  $key        The help key without the version prefix.
+     * @param   bool    $isGuide    Is this a help key of Joomla 4 or later?
+     * @param   bool    $isJoomla3  Is this a help key of Joomla 3?
      */
-    private function __construct(public readonly string $key, public readonly bool $isGuide)
-    {
+    private function __construct(
+        public readonly string $key,
+        public readonly bool $isGuide,
+        public readonly bool $isJoomla3 = false
+    ) {
     }
 
     /**
@@ -34,6 +38,11 @@ final class HelpReference
     public static function parse(string $keyref): self
     {
         $keyref = str_replace(' ', '_', trim($keyref));
+
+        // Joomla 3 has two notations of its own: "Help3x" and "Help310"
+        if (preg_match('/^Help3(?:\d|10|x|\.[0-9x]+)?:_*(.+)$/is', $keyref, $matches)) {
+            return new self($matches[1], false, true);
+        }
 
         if (!preg_match('/^Help(\d+)(\.[0-9x]+)?:_*(.+)$/is', $keyref, $matches)) {
             return new self($keyref, false);
@@ -56,10 +65,6 @@ final class HelpReference
     {
         if ($hasSeparator || \strlen($digits) === 1) {
             return (int) $digits >= 4;
-        }
-
-        if ($digits === '310') {
-            return false;
         }
 
         return \strlen($digits) > 2 || (int) $digits >= 40;

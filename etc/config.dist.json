@@ -27,5 +27,9 @@
         "lifetime": 3600,
         "timeout": 8,
         "test_page": false
+    },
+    "joomla3": {
+        "source": "wiki",
+        "url": "https://guide.joomla.org/help3"
     }
 }

@@ -51,7 +51,7 @@ The application optionally supports several additional configuration values whic
 
 ## Help pages from the guide
 
-The help pages of Joomla 4 and later can come from [guide.joomla.org](https://guide.joomla.org) instead of the wiki. This is off by default; set `guide.enabled` to `true` in `etc/config.json` to switch it on, and back to `false` to use the wiki again. The help pages of Joomla 3 always come from the wiki.
+The help pages of Joomla 4 and later can come from [guide.joomla.org](https://guide.joomla.org) instead of the wiki. This is off by default; set `guide.enabled` to `true` in `etc/config.json` to switch it on, and back to `false` to use the wiki again.
 
 | Setting | Meaning |
 |---|---|
@@ -64,6 +64,17 @@ The help pages of Joomla 4 and later can come from [guide.joomla.org](https://gu
 | `guide.test_page` | Make `/test` available: a page to try all help keys and languages. Not for the live site |
 
 The languages are not listed anywhere in this repository: the address of each translation is read from the `hreflang` links in the English page.
+
+### Joomla 3
+
+The help pages of Joomla 3 are not revised any more. There is a static copy, in English, outside the CMS of the guide. Set `joomla3.source` to `static` to redirect to it; with `wiki`, the default, the pages come from the wiki. This does not depend on `guide.enabled`.
+
+| Setting | Meaning |
+|---|---|
+| `joomla3.source` | `wiki` or `static` |
+| `joomla3.url` | The address of the folder with the static pages |
+
+The help keys and their files are in `etc/joomla3-help-pages.json`.
 
 ### The list of help keys
 

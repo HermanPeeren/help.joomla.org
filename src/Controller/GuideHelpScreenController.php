@@ -13,12 +13,15 @@ use Joomla\Controller\AbstractController;
 use Joomla\Help\Guide\GuideClient;
 use Joomla\Help\Guide\HelpKeys;
 use Joomla\Help\Guide\HelpReference;
+use Joomla\Help\Guide\Joomla3Pages;
 use Joomla\Help\Guide\LanguageResolver;
 use Laminas\Diactoros\Response\HtmlResponse;
+use Laminas\Diactoros\Response\RedirectResponse;
 use Twig\Environment;
 
 /**
- * Shows the help pages of Joomla 4 and later from the guide. Everything else is left to the wiki controller.
+ * Shows the help pages of Joomla 4 and later from the guide and redirects to the static help pages of Joomla 3.
+ * Everything else is left to the wiki controller.
  *
  * @method  \Joomla\Help\WebApplication  getApplication()
  */
@@ -33,6 +36,7 @@ class GuideHelpScreenController extends AbstractController
      * @param   LanguageResolver      $languages       The language resolver.
      * @param   Environment           $twig            The Twig environment.
      * @param   bool                  $enabled         Are the help pages of Joomla 4 and later taken from the guide?
+     * @param   Joomla3Pages|null     $joomla3         The static help pages of Joomla 3; null to take these from the wiki.
      */
     public function __construct(
         private readonly HelpScreenController $wikiController,
@@ -40,7 +44,8 @@ class GuideHelpScreenController extends AbstractController
         private readonly GuideClient $guide,
         private readonly LanguageResolver $languages,
         private readonly Environment $twig,
-        private readonly bool $enabled
+        private readonly bool $enabled,
+        private readonly ?Joomla3Pages $joomla3 = null
     ) {
     }
 
@@ -55,7 +60,7 @@ class GuideHelpScreenController extends AbstractController
         $keyref = $input->get('keyref', '', 'raw');
         $lang   = $input->get('lang', '', 'raw');
 
-        if (!$this->enabled || !\is_string($keyref) || !\is_string($lang)) {
+        if (!\is_string($keyref) || !\is_string($lang)) {
             return $this->wikiController->execute();
         }
 
@@ -66,7 +71,13 @@ class GuideHelpScreenController extends AbstractController
 
         $reference = HelpReference::parse($keyref);
 
-        if (!$reference->isGuide) {
+        if ($reference->isJoomla3 && $this->joomla3 !== null) {
+            $this->redirectToJoomla3Page($this->joomla3, $reference->key);
+
+            return true;
+        }
+
+        if (!$this->enabled || !$reference->isGuide) {
             return $this->wikiController->execute();
         }
 
@@ -88,6 +99,32 @@ class GuideHelpScreenController extends AbstractController
         $this->respond('helpscreen/guide.html.twig', ['page' => $this->guide->getTranslation($page, $language)]);
 
         return true;
+    }
+
+    /**
+     * Redirect to a static help page of Joomla 3. These pages are in English only.
+     *
+     * @param   Joomla3Pages  $pages  The static help pages.
+     * @param   string        $key    The help key.
+     *
+     * @return  void
+     */
+    private function redirectToJoomla3Page(Joomla3Pages $pages, string $key): void
+    {
+        $url = $pages->getUrl($key);
+
+        if ($url === null) {
+            $this->respond('helpscreen/guide-missing.html.twig', ['overview' => $pages->getIndexUrl()], 404);
+
+            return;
+        }
+
+        $application = $this->getApplication();
+
+        $application->allowCache(true);
+
+        // Not permanently: the pages can move, and browsers never forget a permanent redirect
+        $application->setResponse(new RedirectResponse($url, 302, ['Cache-Control' => 'public, max-age=900']));
     }
 
     /**
