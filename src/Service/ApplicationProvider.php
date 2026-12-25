@@ -91,11 +91,11 @@ class ApplicationProvider implements ServiceProviderInterface
                     );
 
                     $router->addRoute(
-                        new Route(['GET', 'HEAD'], '/proxy', GuideHelpScreenController::class, [], ['_proxy' => true])
+                        new Route(['GET', 'HEAD'], '/proxy', GuideHelpScreenController::class)
                     );
 
                     $router->addRoute(
-                        new Route(['GET', 'HEAD'], '/proxy/index.php', GuideHelpScreenController::class, [], ['_proxy' => true])
+                        new Route(['GET', 'HEAD'], '/proxy/index.php', GuideHelpScreenController::class)
                     );
 
                     $router->get(

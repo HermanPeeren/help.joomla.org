@@ -12,10 +12,8 @@
 
 namespace Joomla\Help\Twig;
 
-use Joomla\Help\Twig\Service\RoutingService;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
-use Twig\TwigFunction;
 
 /**
  * Help site's Twig extension class
@@ -32,18 +30,6 @@ class ApplicationExtension extends AbstractExtension
         return [
             new TwigFilter('get_class', 'get_class'),
             new TwigFilter('strip_root_path', [$this, 'stripRootPath']),
-        ];
-    }
-
-    /**
-     * Returns a list of functions to add to the existing list.
-     *
-     * @return  TwigFunction[]  An array of TwigFunction instances
-     */
-    public function getFunctions()
-    {
-        return [
-            new TwigFunction('current_url', [RoutingService::class, 'getCurrentUrl']),
         ];
     }
 

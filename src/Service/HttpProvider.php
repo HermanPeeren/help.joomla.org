@@ -14,7 +14,6 @@ namespace Joomla\Help\Service;
 
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\Http\Http;
 use Joomla\Http\HttpFactory;
 
 /**
@@ -31,16 +30,6 @@ class HttpProvider implements ServiceProviderInterface
      */
     public function register(Container $container)
     {
-        $container->share(
-            Http::class,
-            static function (Container $container): Http {
-                /** @var HttpFactory $factory */
-                $factory = $container->get(HttpFactory::class);
-
-                return $factory->getHttp();
-            }
-        );
-
         $container->share(
             HttpFactory::class,
             static function (): HttpFactory {

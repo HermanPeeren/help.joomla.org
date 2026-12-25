@@ -126,12 +126,8 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
 
         $app->allowCache(false);
 
-        $isProxy = $app->getInput()->getBool('_proxy', false);
-
-        $template = $isProxy ? 'helpscreen/exception.html.twig' : 'exception.html.twig';
-
         $response = new HtmlResponse(
-            $this->twig->render($template, ['exception' => $event->getError()])
+            $this->twig->render('helpscreen/exception.html.twig', ['exception' => $event->getError()])
         );
 
         // Use the error code if it is an HTTP error status, everything else is an internal error
