@@ -14,6 +14,7 @@ $finder = (new PhpCsFixer\Finder())
         __DIR__ . '/tests',
         __DIR__ . '/www',
     ])
+    ->exclude('cypress/node_modules')
     // bin/console has no .php extension
     ->name(['*.php', 'console']);
 

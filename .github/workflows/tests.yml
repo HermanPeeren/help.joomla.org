@@ -28,3 +28,30 @@ jobs:
       - run: composer cs:check
       - run: composer phpstan -- --no-progress --memory-limit=1G
       - run: composer audit
+
+  cypress:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/cypress
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ hashFiles('tests/cypress/package-lock.json') }}
+
+      - run: composer install --no-progress --prefer-dist
+        working-directory: .
+      - run: npm ci
+      - run: npm test

@@ -6,5 +6,7 @@ parameters:
         - src
         - tests
         - www
+    excludePaths:
+        - tests/cypress/node_modules (?)
     bootstrapFiles:
         - phpstan-bootstrap.php

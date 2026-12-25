@@ -17,6 +17,9 @@
 # Node modules should be local
 node_modules/
 
+# Cypress
+/tests/cypress/screenshots/
+
 # DebugBar assets
 /www/media/css/debugbar.css
 /www/media/js/debugbar.js
