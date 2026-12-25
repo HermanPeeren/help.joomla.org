@@ -11,6 +11,7 @@ namespace Joomla\Help\Controller;
 
 use Joomla\Controller\AbstractController;
 use Joomla\Help\Guide\HelpKeys;
+use Joomla\Help\Guide\Joomla3Pages;
 use Joomla\Router\Exception\RouteNotFoundException;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Twig\Environment;
@@ -25,14 +26,16 @@ class GuideTestController extends AbstractController
     /**
      * Constructor.
      *
-     * @param   HelpKeys     $keys     The known help keys.
-     * @param   Environment  $twig     The Twig environment.
-     * @param   bool         $enabled  Is the test page available?
+     * @param   HelpKeys           $keys     The known help keys.
+     * @param   Environment        $twig     The Twig environment.
+     * @param   bool               $enabled  Is the test page available?
+     * @param   Joomla3Pages|null  $joomla3  The static help pages of Joomla 3; null when these are not used.
      */
     public function __construct(
         private readonly HelpKeys $keys,
         private readonly Environment $twig,
-        private readonly bool $enabled
+        private readonly bool $enabled,
+        private readonly ?Joomla3Pages $joomla3 = null
     ) {
     }
 
@@ -50,7 +53,12 @@ class GuideTestController extends AbstractController
         }
 
         $this->getApplication()->setResponse(
-            new HtmlResponse($this->twig->render('helpscreen/guide-test.html.twig', ['keys' => array_keys($this->keys->all())]))
+            new HtmlResponse(
+                $this->twig->render(
+                    'helpscreen/guide-test.html.twig',
+                    ['keys' => array_keys($this->keys->all()), 'joomla3Keys' => $this->joomla3?->getKeys() ?? []]
+                )
+            )
         );
 
         return true;

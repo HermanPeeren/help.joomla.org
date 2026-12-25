@@ -22,6 +22,13 @@ final class Joomla3Pages
     private readonly array $files;
 
     /**
+     * The help keys as Joomla 3 writes them.
+     *
+     * @var  string[]
+     */
+    private readonly array $keys;
+
+    /**
      * Constructor.
      *
      * @param   string  $list     Path to the JSON file with the help keys and their files.
@@ -38,6 +45,7 @@ final class Joomla3Pages
         }
 
         $this->files = array_change_key_case($files);
+        $this->keys  = array_keys($files);
     }
 
     /**
@@ -52,6 +60,16 @@ final class Joomla3Pages
         $file = $this->files[strtolower($key)] ?? null;
 
         return $file === null ? null : $this->getIndexUrl() . rawurlencode($file);
+    }
+
+    /**
+     * Get all help keys.
+     *
+     * @return  string[]
+     */
+    public function getKeys(): array
+    {
+        return $this->keys;
     }
 
     /**

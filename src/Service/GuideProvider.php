@@ -116,10 +116,13 @@ class GuideProvider implements ServiceProviderInterface
         $container->share(
             GuideTestController::class,
             static function (Container $container): GuideTestController {
+                $config = $container->get('config');
+
                 $controller = new GuideTestController(
                     $container->get(HelpKeys::class),
                     $container->get(Environment::class),
-                    (bool) $container->get('config')->get('guide.test_page', false)
+                    (bool) $config->get('guide.test_page', false),
+                    $config->get('joomla3.source', 'wiki') === 'static' ? $container->get(Joomla3Pages::class) : null
                 );
 
                 $controller->setApplication($container->get(WebApplication::class));
