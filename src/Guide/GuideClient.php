@@ -122,8 +122,9 @@ final class GuideClient
         $entry = $item->isHit() ? $item->get() : null;
         $page  = \is_array($entry) && ($entry['page'] ?? null) instanceof GuidePage ? $entry['page'] : null;
 
-        if ($page !== null && $entry['refresh'] > time()) {
-            return $page;
+        if (\is_array($entry) && $entry['refresh'] > time()) {
+            // Without a page the guide failed a moment ago: don't make every visitor wait for it
+            return $page ?? throw $this->unavailable();
         }
 
         $refresh = $this->lifetime;
@@ -134,7 +135,12 @@ final class GuideClient
             $this->logger->error('A page could not be fetched from the guide.', ['url' => $url, 'exception' => $e]);
 
             if ($page === null) {
-                throw new \RuntimeException('The help page is not available at the moment. Please try again later.', 503, $e);
+                $item->set(['page' => null, 'refresh' => time() + self::RETRY]);
+                $item->expiresAfter(self::RETRY);
+
+                $this->cache->save($item);
+
+                throw $this->unavailable($e);
             }
 
             // Show the older version
@@ -147,6 +153,18 @@ final class GuideClient
         $this->cache->save($item);
 
         return $page;
+    }
+
+    /**
+     * Get the exception for a page which can't be shown.
+     *
+     * @param   \Throwable|null  $previous  The cause.
+     *
+     * @return  \RuntimeException
+     */
+    private function unavailable(?\Throwable $previous = null): \RuntimeException
+    {
+        return new \RuntimeException('The help page is not available at the moment. Please try again later.', 503, $previous);
     }
 
     /**

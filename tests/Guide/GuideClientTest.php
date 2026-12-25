@@ -99,6 +99,23 @@ final class GuideClientTest extends TestCase
         $this->client($responses)->getPage('a');
     }
 
+    public function testGuideIsNotAskedAgainRightAfterAFailure(): void
+    {
+        $responses = [];
+        $client    = $this->client($responses);
+
+        for ($i = 0; $i < 3; $i++) {
+            try {
+                $client->getPage('a');
+                self::fail('No exception');
+            } catch (\RuntimeException $e) {
+                self::assertSame(503, $e->getCode());
+            }
+        }
+
+        self::assertCount(1, $this->requests);
+    }
+
     public function testRedirectWithinTheGuide(): void
     {
         $responses = [
