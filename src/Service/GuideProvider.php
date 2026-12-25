@@ -14,7 +14,6 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Help\Command\UpdateHelpKeysCommand;
 use Joomla\Help\Controller\GuideHelpScreenController;
 use Joomla\Help\Controller\GuideTestController;
-use Joomla\Help\Controller\HelpScreenController;
 use Joomla\Help\Guide\GuideClient;
 use Joomla\Help\Guide\GuidePageParser;
 use Joomla\Help\Guide\HelpKeys;
@@ -94,16 +93,12 @@ class GuideProvider implements ServiceProviderInterface
         $container->share(
             GuideHelpScreenController::class,
             static function (Container $container): GuideHelpScreenController {
-                $config = $container->get('config');
-
                 $controller = new GuideHelpScreenController(
-                    $container->get(HelpScreenController::class),
                     $container->get(HelpKeys::class),
                     $container->get(GuideClient::class),
                     $container->get(LanguageResolver::class),
-                    $container->get(Environment::class),
-                    (bool) $config->get('guide.enabled', false),
-                    $config->get('joomla3.source', 'wiki') === 'static' ? $container->get(Joomla3Pages::class) : null
+                    $container->get(Joomla3Pages::class),
+                    $container->get(Environment::class)
                 );
 
                 $controller->setApplication($container->get(WebApplication::class));
@@ -116,13 +111,11 @@ class GuideProvider implements ServiceProviderInterface
         $container->share(
             GuideTestController::class,
             static function (Container $container): GuideTestController {
-                $config = $container->get('config');
-
                 $controller = new GuideTestController(
                     $container->get(HelpKeys::class),
+                    $container->get(Joomla3Pages::class),
                     $container->get(Environment::class),
-                    (bool) $config->get('guide.test_page', false),
-                    $config->get('joomla3.source', 'wiki') === 'static' ? $container->get(Joomla3Pages::class) : null
+                    (bool) $container->get('config')->get('guide.test_page', false)
                 );
 
                 $controller->setApplication($container->get(WebApplication::class));

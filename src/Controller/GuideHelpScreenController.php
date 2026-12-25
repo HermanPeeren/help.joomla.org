@@ -21,7 +21,6 @@ use Twig\Environment;
 
 /**
  * Shows the help pages of Joomla 4 and later from the guide and redirects to the static help pages of Joomla 3.
- * Everything else is left to the wiki controller.
  *
  * @method  \Joomla\Help\WebApplication  getApplication()
  */
@@ -30,22 +29,18 @@ class GuideHelpScreenController extends AbstractController
     /**
      * Constructor.
      *
-     * @param   HelpScreenController  $wikiController  The controller for the help pages of the wiki.
-     * @param   HelpKeys              $keys            The known help keys.
-     * @param   GuideClient           $guide           The guide.
-     * @param   LanguageResolver      $languages       The language resolver.
-     * @param   Environment           $twig            The Twig environment.
-     * @param   bool                  $enabled         Are the help pages of Joomla 4 and later taken from the guide?
-     * @param   Joomla3Pages|null     $joomla3         The static help pages of Joomla 3; null to take these from the wiki.
+     * @param   HelpKeys          $keys       The known help keys of Joomla 4 and later.
+     * @param   GuideClient       $guide      The guide.
+     * @param   LanguageResolver  $languages  The language resolver.
+     * @param   Joomla3Pages      $joomla3    The static help pages of Joomla 3.
+     * @param   Environment       $twig       The Twig environment.
      */
     public function __construct(
-        private readonly HelpScreenController $wikiController,
         private readonly HelpKeys $keys,
         private readonly GuideClient $guide,
         private readonly LanguageResolver $languages,
-        private readonly Environment $twig,
-        private readonly bool $enabled,
-        private readonly ?Joomla3Pages $joomla3 = null
+        private readonly Joomla3Pages $joomla3,
+        private readonly Environment $twig
     ) {
     }
 
@@ -61,7 +56,9 @@ class GuideHelpScreenController extends AbstractController
         $lang   = $input->get('lang', '', 'raw');
 
         if (!\is_string($keyref) || !\is_string($lang)) {
-            return $this->wikiController->execute();
+            $this->respondNotFound();
+
+            return true;
         }
 
         // The language can also be the last part of the key reference
@@ -71,20 +68,22 @@ class GuideHelpScreenController extends AbstractController
 
         $reference = HelpReference::parse($keyref);
 
-        if ($reference->isJoomla3 && $this->joomla3 !== null) {
-            $this->redirectToJoomla3Page($this->joomla3, $reference->key);
+        if ($reference->major === 3) {
+            $this->redirectToJoomla3Page($reference->key);
 
             return true;
         }
 
-        if (!$this->enabled || !$reference->isGuide) {
-            return $this->wikiController->execute();
+        if ($reference->major !== null && $reference->major < 3) {
+            $this->respond('helpscreen/eol.html.twig');
+
+            return true;
         }
 
-        $path = $this->keys->getPath($reference->key);
+        $path = $reference->major === null ? null : $this->keys->getPath($reference->key);
 
         if ($path === null) {
-            $this->respond('helpscreen/guide-missing.html.twig', [], 404);
+            $this->respondNotFound();
 
             return true;
         }
@@ -104,17 +103,16 @@ class GuideHelpScreenController extends AbstractController
     /**
      * Redirect to a static help page of Joomla 3. These pages are in English only.
      *
-     * @param   Joomla3Pages  $pages  The static help pages.
-     * @param   string        $key    The help key.
+     * @param   string  $key  The help key.
      *
      * @return  void
      */
-    private function redirectToJoomla3Page(Joomla3Pages $pages, string $key): void
+    private function redirectToJoomla3Page(string $key): void
     {
-        $url = $pages->getUrl($key);
+        $url = $this->joomla3->getUrl($key);
 
         if ($url === null) {
-            $this->respond('helpscreen/guide-missing.html.twig', ['overview' => $pages->getIndexUrl()], 404);
+            $this->respondNotFound(['overview' => $this->joomla3->getIndexUrl()]);
 
             return;
         }
@@ -128,6 +126,18 @@ class GuideHelpScreenController extends AbstractController
     }
 
     /**
+     * Tell that there is no help page.
+     *
+     * @param   array<string, mixed>  $data  The data for the template.
+     *
+     * @return  void
+     */
+    private function respondNotFound(array $data = []): void
+    {
+        $this->respond('helpscreen/guide-missing.html.twig', $data, 404);
+    }
+
+    /**
      * Set the response.
      *
      * @param   string                $template  The template.
@@ -136,7 +146,7 @@ class GuideHelpScreenController extends AbstractController
      *
      * @return  void
      */
-    private function respond(string $template, array $data, int $status = 200): void
+    private function respond(string $template, array $data = [], int $status = 200): void
     {
         $application = $this->getApplication();
 

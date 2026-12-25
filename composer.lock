@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71aced5c39b75bb94633803429bb2850",
+    "content-hash": "1c5dfeb7af674e97aef4722e26a2b8aa",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -649,58 +649,6 @@
             "time": "2025-07-23T19:52:44+00:00"
         },
         {
-            "name": "joomla/model",
-            "version": "4.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/joomla-framework/model.git",
-                "reference": "551bf1d07fc848591a0294b89f79212d3ee612ad"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/joomla-framework/model/zipball/551bf1d07fc848591a0294b89f79212d3ee612ad",
-                "reference": "551bf1d07fc848591a0294b89f79212d3ee612ad",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.3.0"
-            },
-            "require-dev": {
-                "joomla/database": "^4.0",
-                "joomla/registry": "^4.0",
-                "phpstan/phpstan": "^2.1.17",
-                "phpstan/phpstan-deprecation-rules": "^2.0.3",
-                "phpunit/phpunit": "^12.2.7",
-                "squizlabs/php_codesniffer": "^3.7.2"
-            },
-            "suggest": {
-                "joomla/database": "^4.0 Allows using database models",
-                "joomla/registry": "^4.0 Allows using stateful models"
-            },
-            "type": "joomla-package",
-            "autoload": {
-                "psr-4": {
-                    "Joomla\\Model\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "description": "Joomla Model Package",
-            "homepage": "https://github.com/joomla-framework/model",
-            "keywords": [
-                "framework",
-                "joomla",
-                "model"
-            ],
-            "support": {
-                "issues": "https://github.com/joomla-framework/model/issues",
-                "source": "https://github.com/joomla-framework/model/tree/4.0.1"
-            },
-            "time": "2025-07-23T20:00:10+00:00"
-        },
-        {
             "name": "joomla/preload",
             "version": "4.1.0",
             "source": {
@@ -1014,56 +962,6 @@
                 "source": "https://github.com/joomla-framework/utilities/tree/4.0.0"
             },
             "time": "2025-07-23T18:52:12+00:00"
-        },
-        {
-            "name": "joomla/view",
-            "version": "4.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/joomla-framework/view.git",
-                "reference": "d89e37914e89adbd9976a71c437f0356700c786d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/joomla-framework/view/zipball/d89e37914e89adbd9976a71c437f0356700c786d",
-                "reference": "d89e37914e89adbd9976a71c437f0356700c786d",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.3.0"
-            },
-            "require-dev": {
-                "joomla/renderer": "^4.0",
-                "phpstan/phpstan": "^2.1.17",
-                "phpstan/phpstan-deprecation-rules": "^2.0.3",
-                "phpunit/phpunit": "^12.0",
-                "squizlabs/php_codesniffer": "^3.7.2"
-            },
-            "suggest": {
-                "joomla/renderer": "Required to use Joomla\\View\\BaseHtmlView"
-            },
-            "type": "joomla-package",
-            "autoload": {
-                "psr-4": {
-                    "Joomla\\View\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "description": "Joomla View Package",
-            "homepage": "https://github.com/joomla-framework/view",
-            "keywords": [
-                "framework",
-                "joomla",
-                "view"
-            ],
-            "support": {
-                "issues": "https://github.com/joomla-framework/view/issues",
-                "source": "https://github.com/joomla-framework/view/tree/4.0.0"
-            },
-            "time": "2025-07-23T18:47:23+00:00"
         },
         {
             "name": "laminas/laminas-diactoros",

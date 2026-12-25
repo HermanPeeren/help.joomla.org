@@ -45,17 +45,19 @@ The application optionally supports several additional configuration values whic
     * `template.debug` - Flag to enable Twig's debug functionality, when enabled the caching functionality is not available
     * `template.cache.enabled` - Flag to enable Twig's caching functionality, defaults to false
     * `template.cache.path` - The path relative to the repo root where cached Twig files should be stored, defaults to `cache/twig`
-* Wiki Integration - Some behaviors for the remote MediaWiki integration can be configured with the following configuration keys:
-    * `help.wiki` - The base URL of the MediaWiki instance to interface with, defaults to `https://docs.joomla.org`
-    * `help.wiki_max_redirects` - The number of wiki page redirects that will be followed, defaults to 5
 
-## Help pages from the guide
+## Where the help pages come from
 
-The help pages of Joomla 4 and later can come from [guide.joomla.org](https://guide.joomla.org) instead of the wiki. This is off by default; set `guide.enabled` to `true` in `etc/config.json` to switch it on, and back to `false` to use the wiki again.
+| Joomla | Help page |
+|---|---|
+| 4 and later | [guide.joomla.org](https://guide.joomla.org), in the language of the user where there is a translation |
+| 3 | A static copy in English; the proxy redirects to it |
+| 1.0 to 2.5 | A notice that this version is no longer supported |
+
+### Joomla 4 and later
 
 | Setting | Meaning |
 |---|---|
-| `guide.enabled` | Take the help pages of Joomla 4 and later from the guide |
 | `guide.url` | The address of the guide |
 | `guide.language` | `cms`: the language sent by the CMS, the browser only chooses the variant (`pt-BR` or `pt-PT`). `browser`: the languages of the browser come first |
 | `guide.fallbacks` | Extra fallbacks, e.g. `{"gl-ES": "es-ES"}`. Without them a variant falls back on the main variant (`de-AT` on `de-DE`), then on English |
@@ -67,11 +69,10 @@ The languages are not listed anywhere in this repository: the address of each tr
 
 ### Joomla 3
 
-The help pages of Joomla 3 are not revised any more. There is a static copy, in English, outside the CMS of the guide. Set `joomla3.source` to `static` to redirect to it; with `wiki`, the default, the pages come from the wiki. This does not depend on `guide.enabled`.
+The help pages of Joomla 3 are not revised any more. They are static pages outside the CMS of the guide.
 
 | Setting | Meaning |
 |---|---|
-| `joomla3.source` | `wiki` or `static` |
 | `joomla3.url` | The address of the folder with the static pages |
 
 The help keys and their files are in `etc/joomla3-help-pages.json`.

@@ -20,7 +20,6 @@
         }
     },
     "guide": {
-        "enabled": false,
         "url": "https://guide.joomla.org",
         "language": "cms",
         "fallbacks": {},
@@ -29,7 +28,6 @@
         "test_page": false
     },
     "joomla3": {
-        "source": "wiki",
         "url": "https://guide.joomla.org/help3"
     }
 }

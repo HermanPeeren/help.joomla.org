@@ -26,16 +26,16 @@ class GuideTestController extends AbstractController
     /**
      * Constructor.
      *
-     * @param   HelpKeys           $keys     The known help keys.
-     * @param   Environment        $twig     The Twig environment.
-     * @param   bool               $enabled  Is the test page available?
-     * @param   Joomla3Pages|null  $joomla3  The static help pages of Joomla 3; null when these are not used.
+     * @param   HelpKeys      $keys     The known help keys.
+     * @param   Joomla3Pages  $joomla3  The static help pages of Joomla 3.
+     * @param   Environment   $twig     The Twig environment.
+     * @param   bool          $enabled  Is the test page available?
      */
     public function __construct(
         private readonly HelpKeys $keys,
+        private readonly Joomla3Pages $joomla3,
         private readonly Environment $twig,
-        private readonly bool $enabled,
-        private readonly ?Joomla3Pages $joomla3 = null
+        private readonly bool $enabled
     ) {
     }
 
@@ -56,7 +56,7 @@ class GuideTestController extends AbstractController
             new HtmlResponse(
                 $this->twig->render(
                     'helpscreen/guide-test.html.twig',
-                    ['keys' => array_keys($this->keys->all()), 'joomla3Keys' => $this->joomla3?->getKeys() ?? []]
+                    ['keys' => array_keys($this->keys->all()), 'joomla3Keys' => $this->joomla3->getKeys()]
                 )
             )
         );

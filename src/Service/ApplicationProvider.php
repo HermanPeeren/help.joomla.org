@@ -21,18 +21,12 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Help\Controller\GuideHelpScreenController;
 use Joomla\Help\Controller\GuideTestController;
-use Joomla\Help\Controller\HelpScreenController;
 use Joomla\Help\Controller\LegacyController;
-use Joomla\Help\Model\HelpScreenModel;
-use Joomla\Help\View\HelpScreenHtmlView;
 use Joomla\Help\WebApplication;
-use Joomla\Http\Http;
 use Joomla\Input\Input;
-use Joomla\Registry\Registry;
 use Joomla\Router\Route;
 use Joomla\Router\Router;
 use Joomla\Router\RouterInterface;
-use Psr\Cache\CacheItemPoolInterface;
 use Twig\Environment;
 
 /**
@@ -132,21 +126,6 @@ class ApplicationProvider implements ServiceProviderInterface
         );
 
         $container->share(
-            HelpScreenController::class,
-            static function (Container $container): HelpScreenController {
-                $controller = new HelpScreenController(
-                    $container->get(HelpScreenHtmlView::class),
-                    $container->get(CacheItemPoolInterface::class)
-                );
-
-                $controller->setApplication($container->get(WebApplication::class));
-                $controller->setInput($container->get(Input::class));
-
-                return $controller;
-            }
-        );
-
-        $container->share(
             LegacyController::class,
             static function (Container $container): LegacyController {
                 $controller = new LegacyController(
@@ -157,26 +136,6 @@ class ApplicationProvider implements ServiceProviderInterface
                 $controller->setInput($container->get(Input::class));
 
                 return $controller;
-            }
-        );
-
-        $container->share(
-            HelpScreenModel::class,
-            static function (Container $container): HelpScreenModel {
-                return new HelpScreenModel(
-                    new Registry(),
-                    $container->get(Http::class)
-                );
-            }
-        );
-
-        $container->share(
-            HelpScreenHtmlView::class,
-            static function (Container $container): HelpScreenHtmlView {
-                return new HelpScreenHtmlView(
-                    $container->get(HelpScreenModel::class),
-                    $container->get(Environment::class)
-                );
             }
         );
     }

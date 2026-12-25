@@ -10,7 +10,6 @@
 namespace Joomla\Help\Tests\Controller;
 
 use Joomla\Help\Controller\GuideHelpScreenController;
-use Joomla\Help\Controller\HelpScreenController;
 use Joomla\Help\Guide\GuideClient;
 use Joomla\Help\Guide\HelpKeys;
 use Joomla\Help\Guide\Joomla3Pages;
@@ -41,12 +40,10 @@ final class GuideHelpScreenControllerTest extends TestCase
     #[DataProvider('joomla3')]
     public function testRedirectsJoomla3Keys(string $keyref, string $file): void
     {
-        foreach ([true, false] as $guideEnabled) {
-            $response = $this->request($keyref, $guideEnabled, true);
+        $response = $this->request($keyref);
 
-            self::assertSame(302, $response?->getStatusCode());
-            self::assertSame(self::URL . $file, $response->getHeaderLine('Location'));
-        }
+        self::assertSame(302, $response->getStatusCode());
+        self::assertSame(self::URL . $file, $response->getHeaderLine('Location'));
     }
 
     public static function unknown(): array
@@ -62,24 +59,34 @@ final class GuideHelpScreenControllerTest extends TestCase
     #[DataProvider('unknown')]
     public function testUnknownJoomla3KeyIsNotFound(string $keyref): void
     {
-        $response = $this->request($keyref, false, true);
+        $response = $this->request($keyref);
 
-        self::assertSame(404, $response?->getStatusCode());
+        self::assertSame(404, $response->getStatusCode());
         self::assertFalse($response->hasHeader('Location'));
         self::assertStringContainsString(self::URL, (string) $response->getBody());
     }
 
-    public function testJoomla3StaysOnTheWikiByDefault(): void
+    public static function others(): array
     {
-        self::assertNull($this->request('Help310:Content_Article_Manager', true, false));
-        self::assertNull($this->request('Help310:Content_Article_Manager', false, false));
+        return [
+            'Joomla 1.5'      => ['Help15:Content', 200, 'eol'],
+            'Joomla 2.5'      => ['Help25:Content_Article_Manager', 200, 'eol'],
+            'unknown key'     => ['Help62:No_Such_Key', 404, 'guide-missing'],
+            'wiki page'       => ['Main_Page', 404, 'guide-missing'],
+            'other wiki page' => ['J3.x:Privacy', 404, 'guide-missing'],
+            'empty'           => ['', 404, 'guide-missing'],
+            'array'           => [['x'], 404, 'guide-missing'],
+        ];
     }
 
-    public function testOtherKeysAreNotAffected(): void
+    #[DataProvider('others')]
+    public function testOtherKeysGetAMessage(string|array $keyref, int $status, string $template): void
     {
-        self::assertNull($this->request('Help25:Content_Article_Manager', true, true));
-        self::assertNull($this->request('Help62:Articles', false, true));
-        self::assertNull($this->request('Main_Page', true, true));
+        $response = $this->request($keyref);
+
+        self::assertSame($status, $response->getStatusCode());
+        self::assertFalse($response->hasHeader('Location'));
+        self::assertStringStartsWith("helpscreen/$template.html.twig", (string) $response->getBody());
     }
 
     public function testAllListedFilesAreHtmlPages(): void
@@ -94,17 +101,15 @@ final class GuideHelpScreenControllerTest extends TestCase
     }
 
     /**
-     * Handle a request. Returns null when it is left to the wiki controller.
+     * Handle a request.
      */
-    private function request(string $keyref, bool $guideEnabled, bool $static): ?ResponseInterface
+    private function request(string|array $keyref): ResponseInterface
     {
         $root     = \dirname(__DIR__, 2);
         $response = null;
-        $wiki     = $this->createStub(HelpScreenController::class);
         $app      = $this->createStub(WebApplication::class);
         $twig     = $this->createStub(Environment::class);
 
-        $wiki->method('execute')->willReturn(true);
         $twig->method('render')->willReturnCallback(
             static fn (string $template, array $data): string => $template . ' ' . ($data['overview'] ?? '')
         );
@@ -115,18 +120,17 @@ final class GuideHelpScreenControllerTest extends TestCase
         );
 
         $controller = new GuideHelpScreenController(
-            $wiki,
             new HelpKeys($root . '/etc/help-keys.json'),
             (new \ReflectionClass(GuideClient::class))->newInstanceWithoutConstructor(),
             new LanguageResolver(LanguageResolver::SOURCE_CMS, []),
-            $twig,
-            $guideEnabled,
-            $static ? new Joomla3Pages($root . '/etc/joomla3-help-pages.json', self::URL) : null
+            new Joomla3Pages($root . '/etc/joomla3-help-pages.json', self::URL),
+            $twig
         );
         $controller->setApplication($app);
         $controller->setInput(new Input(['keyref' => $keyref, 'lang' => 'nl']));
 
         self::assertTrue($controller->execute());
+        self::assertInstanceOf(ResponseInterface::class, $response);
 
         return $response;
     }
